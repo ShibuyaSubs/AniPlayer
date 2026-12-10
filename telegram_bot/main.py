@@ -31,6 +31,8 @@ BASE_URL = os.getenv("BASE_URL", "http://localhost:8000").rstrip("/")
 DB_PATH = os.getenv("DATABASE_PATH", "./data/aniplayer.db")
 MEDIA_DIR = Path(os.getenv("MEDIA_DIR", "./media"))
 POSTER_DIR = MEDIA_DIR / "posters"
+STATIC_DIR = Path(__file__).parent / "static"
+STATIC_DIR.mkdir(parents=True, exist_ok=True)
 POSTER_DIR.mkdir(parents=True, exist_ok=True)
 Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
 
@@ -273,6 +275,7 @@ async def lifespan(app):
 
 web=FastAPI(title="AniPlayer",lifespan=lifespan)
 web.mount("/media",StaticFiles(directory=str(MEDIA_DIR),check_dir=False),name="media")
+web.mount("/static",StaticFiles(directory=str(STATIC_DIR),check_dir=False),name="static")
 
 @web.get("/health")
 async def health():
@@ -295,10 +298,11 @@ async def public_player(public_id: str, request: Request):
     const subUrl={js_string(sub)},subFmt={js_string(fmt)};
     const v=document.getElementById('v'),btn=document.getElementById('subToggle');
     let trackUrl=null,enabled=false;
-    async function loadSub(){{if(!v||!subUrl)return;try{{const res=await fetch(subUrl);if(!res.ok)throw Error('HTTP '+res.status);let txt=await res.text();if(subFmt==='srt')txt='WEBVTT\\n\\n'+txt.replace(/\\r/g,'').replace(/^(\\d{{2}}:\\d{{2}}:\\d{{2}}),(\\d{{3}})/gm,'$1.$2');if(subFmt==='ass'){{document.getElementById('subInfo').textContent='ASS: requiere motor libass/JASSUB (pendiente)';return;}}trackUrl=URL.createObjectURL(new Blob([txt],{{type:'text/vtt'}}));const t=document.createElement('track');t.kind='subtitles';t.label='Subtítulos';t.srclang='es';t.src=trackUrl;v.appendChild(t);t.addEventListener('load',()=>{{t.track.mode='showing';enabled=true;}});}}catch(e){{document.getElementById('subInfo').textContent='No se pudo cargar el subtítulo (revisa CORS y el enlace directo).';}}}}
+    async function loadSub(){{if(!v||!subUrl)return;try{{const res=await fetch(subUrl);if(!res.ok)throw Error('HTTP '+res.status);let txt=await res.text();if(subFmt==='srt')txt='WEBVTT\\n\\n'+txt.replace(/\\r/g,'').replace(/^(\\d{{2}}:\\d{{2}}:\\d{{2}}),(\\d{{3}})/gm,'$1.$2');if(subFmt==='ass'){{document.getElementById('subInfo').textContent='ASS: cargando motor libass…';return;}}trackUrl=URL.createObjectURL(new Blob([txt],{{type:'text/vtt'}}));const t=document.createElement('track');t.kind='subtitles';t.label='Subtítulos';t.srclang='es';t.src=trackUrl;v.appendChild(t);t.addEventListener('load',()=>{{t.track.mode='showing';enabled=true;}});}}catch(e){{document.getElementById('subInfo').textContent='No se pudo cargar el subtítulo (revisa CORS y el enlace directo).';}}}}
     if(btn)btn.onclick=()=>{{const t=v?.querySelector('track');if(!t)return;enabled=!enabled;t.track.mode=enabled?'showing':'disabled';}};
-    if(subFmt==='srt')loadSub();else if(subFmt==='ass'&&document.getElementById('subInfo'))document.getElementById('subInfo').textContent='ASS: motor de renderizado pendiente';
-    </script></body></html>"""
+    if(subFmt==='srt')loadSub();
+    if(subFmt==='ass'&&document.getElementById('subInfo'))document.getElementById('subInfo').textContent='ASS: inicializando libass/WASM…';
+    </script><script type="module" src="/static/player-ass.js"></script></body></html>"""
 
 def html_escape(value):
     import html
