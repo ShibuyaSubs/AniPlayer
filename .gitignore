@@ -1,0 +1,5 @@
+/config/config.php
+/.env
+/vendor/
+.DS_Store
+Thumbs.db
