@@ -1,0 +1,15 @@
+services:
+  aniplayer:
+    build: .
+    container_name: aniplayer
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - aniplayer_data:/app/data
+      - aniplayer_media:/app/media
+
+volumes:
+  aniplayer_data:
+  aniplayer_media:
