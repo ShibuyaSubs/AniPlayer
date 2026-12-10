@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:player": "node scripts/build-player.mjs"
+  },
+  "dependencies": {
+    "@scrpr/jassub": "2.5.14-zimuzoo.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
