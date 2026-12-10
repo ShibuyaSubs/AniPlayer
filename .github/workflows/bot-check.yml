@@ -1,0 +1,23 @@
+name: AniPlayer bot syntax check
+on:
+  push:
+    paths:
+      - 'telegram_bot/**'
+      - '.github/workflows/bot-check.yml'
+  pull_request:
+    paths:
+      - 'telegram_bot/**'
+      - '.github/workflows/bot-check.yml'
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile Python files
+        run: python -m py_compile telegram_bot/main.py
+      - name: Validate requirements file
+        run: test -s telegram_bot/requirements.txt
