@@ -6,7 +6,7 @@ const assets = new URL('../static/jassub/', import.meta.url);
 await mkdir(assets, { recursive: true });
 
 for (const name of ['worker.js', 'jassub-worker.js', 'jassub-worker.wasm', 'jassub-worker-modern.wasm']) {
-  await copyFile(new URL('../node_modules/@scrpr/jassub/assets/' + name, import.meta.url), new URL(name, assets));
+  await copyFile(new URL(('../node_modules/@scrpr/jassub/' + (name === 'worker.js' ? 'dist/browser/' : 'dist/wasm/') + name), import.meta.url), new URL(name, assets));
 }
 
 await build({
