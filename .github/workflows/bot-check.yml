@@ -1,4 +1,4 @@
-name: AniPlayer bot syntax check
+name: AniPlayer bot and ASS renderer check
 on:
   push:
     paths:
@@ -17,7 +17,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Compile Python files
         run: python -m py_compile telegram_bot/main.py
-      - name: Validate requirements file
-        run: test -s telegram_bot/requirements.txt
+      - name: Install and build JASSUB libass runtime
+        working-directory: telegram_bot
+        run: |
+          npm install --no-audit --no-fund
+          npm run build:player
+      - name: Verify generated runtime assets
+        run: |
+          test -s telegram_bot/static/player-ass.js
+          test -s telegram_bot/static/jassub/worker.js
+          test -s telegram_bot/static/jassub/jassub-worker.wasm
+          test -s telegram_bot/static/jassub/jassub-worker-modern.wasm
