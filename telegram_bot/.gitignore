@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.py[cod]
+data/
+media/posters/*
+!media/posters/.gitkeep
